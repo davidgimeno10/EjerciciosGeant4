@@ -1,0 +1,65 @@
+<solids>
+    <box name="WorldSolid"
+         x="world_size" y="world_size" z="world_size"
+         lunit="mm"/>
+
+    <!-- Cristal activo de germanio: aprox. 2 kg -->
+    <box name="germaniumSolid"
+         x="72" y="72" z="72"
+         lunit="mm"/>
+
+    <!-- Caja exterior de cobre -->
+    <box name="copperOuterSolid"
+         x="82" y="82" z="82"
+         lunit="mm"/>
+
+    <!-- Hueco interior donde va el Ge -->
+    <box name="copperInnerSolid"
+         x="72" y="72" z="72"
+         lunit="mm"/>
+
+    <!-- Cubierta de Cu = caja exterior - hueco interior -->
+    <subtraction name="copperCoverSolid">
+        <first ref="copperOuterSolid"/>
+        <second ref="copperInnerSolid"/>
+        <position name="copperSubPos"
+                  x="0" y="0" z="0"
+                  unit="mm"/>
+    </subtraction>
+</solids>
+
+<structure>
+    <!-- Volumen lógico del cristal -->
+    <volume name="germaniumVolume">
+        <materialref ref="G4_Ge"/>
+        <solidref ref="germaniumSolid"/>
+    </volume>
+
+    <!-- Volumen lógico de la cubierta -->
+    <volume name="copperCoverVolume">
+        <materialref ref="G4_Cu"/>
+        <solidref ref="copperCoverSolid"/>
+    </volume>
+
+    <!-- Mundo -->
+    <volume name="World">
+        <materialref ref="Air"/>
+        <solidref ref="WorldSolid"/>
+
+        <!-- Cubierta de cobre -->
+        <physvol name="copperCover">
+            <volumeref ref="copperCoverVolume"/>
+            <position name="copperCoverPosition"
+                      x="0" y="0" z="0"
+                      unit="mm"/>
+        </physvol>
+
+        <!-- Cristal de germanio dentro de la cubierta -->
+        <physvol name="germaniumDetector">
+            <volumeref ref="germaniumVolume"/>
+            <position name="germaniumPosition"
+                      x="0" y="0" z="0"
+                      unit="mm"/>
+        </physvol>
+    </volume>
+</structure>

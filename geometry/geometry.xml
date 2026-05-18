@@ -1,28 +1,68 @@
 <solids>
     <box name="WorldSolid" x="world_size" y="world_size" z="world_size" lunit="mm"/>
-    <tube name="detectorSolid" startphi="0" deltaphi="360" rmin="0" rmax="25" z="50" aunit="deg" lunit="mm" />
+
+    <!-- Cristal activo -->
+    <tube name="detectorSolid" startphi="0" deltaphi="360"
+          rmin="0" rmax="25" z="50" aunit="deg" lunit="mm" />
+
+    <!-- Volumen exterior de la cubierta -->
+    <tube name="coverOuterSolid" startphi="0" deltaphi="360"
+          rmin="0" rmax="27" z="54" aunit="deg" lunit="mm" />
+
+    <!-- Hueco interior de la cubierta -->
+    <tube name="coverInnerSolid" startphi="0" deltaphi="360"
+          rmin="0" rmax="25" z="50" aunit="deg" lunit="mm" />
+
+    <!-- Cubierta de Al = exterior - interior -->
+    <subtraction name="coverSolid">
+        <first ref="coverOuterSolid"/>
+        <second ref="coverInnerSolid"/>
+        <position name="coverSubPos" x="0" y="0" z="0" unit="mm"/>
+    </subtraction>
+
+    <!-- Fotomultiplicador simple -->
+    <tube name="pmtSolid" startphi="0" deltaphi="360"
+          rmin="0" rmax="25" z="20" aunit="deg" lunit="mm" />
 </solids>
 
 <structure>
-   <!-- {{{ Volumes definition (material and solid assignment) -->
     <volume name="detectorVolume">
         <materialref ref="G4_SODIUM_IODIDE"/>
         <solidref ref="detectorSolid"/>
     </volume>
-    <!-- }}} -->
 
-    <!-- {{{ Physical volume definition (volume and position assignment) -->
+    <volume name="coverVolume">
+        <materialref ref="G4_Al"/>
+        <solidref ref="coverSolid"/>
+    </volume>
 
-        <volume name="World">
+    <volume name="pmtVolume">
+        <materialref ref="G4_Pyrex_Glass"/>
+        <solidref ref="pmtSolid"/>
+    </volume>
+
+    <volume name="World">
         <materialref ref="Air"/>
         <solidref ref="WorldSolid"/>
 
+        <!-- Cubierta -->
+        <physvol name="cover">
+            <volumeref ref="coverVolume"/>
+            <position name="coverPosition" x="0" y="0" z="50" unit="mm"/>
+        </physvol>
+
+        <!-- Cristal dentro de la cubierta -->
         <physvol name="detector">
             <volumeref ref="detectorVolume"/>
-            <position name="detectorPosition"  x="0" y="0" z="50" unit="mm"/>
+            <position name="detectorPosition" x="0" y="0" z="50" unit="mm"/>
         </physvol>
-   </volume>
-    <!-- }}} -->
+
+        <!-- PMT en z positivo -->
+        <physvol name="pmt">
+            <volumeref ref="pmtVolume"/>
+            <position name="pmtPosition" x="0" y="0" z="87" unit="mm"/>
+        </physvol>
+    </volume>
 </structure>
 
 
